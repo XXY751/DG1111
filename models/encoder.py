@@ -23,7 +23,7 @@ class Encoder(nn.Module):
     def forward(self, x):
         bz = x.shape[0]
 
-        x = x.view(bz*20, 2, 3000)
+        x = x.reshape(bz*20, 2, 3000)
         x = self.epoch_encoder(x)
         x_epoch = x.view(bz, 20, -1)
 

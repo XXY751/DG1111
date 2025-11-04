@@ -1,0 +1,73 @@
+# configs/config_improved.yaml
+# Configuration for the improved SleepDG-1 model
+
+model_version: improved # 指定加载哪个版本的代码
+
+run_name: "sleepdg_improved_run"
+results_root: "./results" # 结果保存的根目录
+max_samples_per_dataset: # <--- 新增参数
+  sleep-edfx: 3000      # 示例：sleep-edfx 最多加载 5000 个样本
+  HMC: 3000            # 示例：HMC 最多加载 3000 个样本
+  ISRUC: 3000                # 如果不指定，则加载全部
+  SHHS1: 3000
+  P2018: 3000
+  # ABC:
+# === 设备与种子 ===
+seed: 443
+gpus: "0,1,2" # 指定使用的GPU
+# Virtual 模块参数
+lambda_rec: 10.0
+lambda_kl: 0.1
+lambda_physio: 0.5
+lambda_adv: 0.1
+lambda_distill: 0.5
+lr_D: 0.0001 # 判别器学习率
+num_classes: 5
+
+virtual_aug_start_epoch: 1
+
+# 需求 3: 虚拟增强的应用比例 (1.0 = 100% 的批次, 0.5 = 50% 的批次)
+virtual_aug_ratio: 0.3
+
+# 需求 1: 要进行虚拟增强的阶段列表
+# (例如，如果你不想增强 N1 (标签 1)，就从列表中移除 1)
+virtual_aug_stages: [0, 1,2, 3, 4]  # 增强 W, N2, N3, REM，跳过 N1
+virtual_params:
+  style_dim: 64
+  eeg_dim: 3000 # (示例: 30s * 100Hz)
+  physio_feature_dim: 128
+# === 数据集 ===
+datasets_dir: '/data/lijinyang/1_sleep/datasets_dir'
+target_domains: 'sleep-edfx'
+num_workers: 0
+
+# === 训练参数 ===
+epochs: 200
+batch_size: 128
+lr: 0.001
+clip_value: 1.0
+label_smoothing: 0.1
+loss_function: 'CrossEntropyLoss'
+
+# === 模型参数 ===
+model_type: 'LDP_CAA_Model' # 改进模型的标识
+num_of_classes: 5
+dropout: 0.1
+# LDP 参数
+projection_type: 'diag' # or 'lowrank'
+lowrank_rank: 32
+# CAA 参数
+enable_stats_alignment: 1 # 1 表示 True
+anchor_momentum: 0.9
+# 损失权重
+lambda_caa: 0.0
+lambda_stat: 0.0
+lambda_Areg: 0.0
+lambda_ae: 1.0
+lambda_coral: 1
+
+num_domains: 4 # 源域数量
+
+# === 训练控制 ===
+data_ratio: 1.0 # 使用全部训练数据
+eval_ratio: 1.0 # 使用全部验证/测试数据
